@@ -59,6 +59,11 @@ Optional:
         - read_timeout_seconds (optional)
         - service_runtime_network_resource_group (optional)
         - service_runtime_subnet_id (required)
+    - timeouts (block):
+        - create (optional)
+        - delete (optional)
+        - read (optional)
+        - update (optional)
     - trace (block):
         - connection_string (optional)
         - sample_rate (optional)
@@ -130,6 +135,12 @@ EOT
       read_timeout_seconds                   = optional(number)
       service_runtime_network_resource_group = optional(string)
       service_runtime_subnet_id              = string
+    }))
+    timeouts = optional(object({
+      create = optional(string)
+      delete = optional(string)
+      read   = optional(string)
+      update = optional(string)
     }))
     trace = optional(object({
       connection_string = optional(string)
