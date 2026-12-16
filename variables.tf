@@ -158,6 +158,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.spring_cloud_services : (
+        length(trimspace(v.location)) > 0
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.spring_cloud_services : (
         length(v.resource_group_name) <= 90
       )
     ])
@@ -193,7 +201,7 @@ EOT
         v.sku_name == null || (contains(["B0", "S0", "E0"], v.sku_name))
       )
     ])
-    error_message = "must be one of: B0, S0, E0"
+    error_message = "must be one of: \"B0\", \"S0\", \"E0\""
   }
   validation {
     condition = alltrue([
@@ -201,7 +209,15 @@ EOT
         v.sku_tier == null || (contains(["Basic", "Enterprise", "Standard", "StandardGen2"], v.sku_tier))
       )
     ])
-    error_message = "must be one of: Basic, Enterprise, Standard, StandardGen2"
+    error_message = "must be one of: \"Basic\", \"Enterprise\", \"Standard\", \"StandardGen2\""
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.spring_cloud_services : (
+        v.managed_environment_id == null || (can(regex("^(/[^/]+/[^/]+)+$", v.managed_environment_id)))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
   }
   validation {
     condition = alltrue([
@@ -209,7 +225,7 @@ EOT
         v.build_agent_pool_size == null || (contains(["S1", "S2", "S3", "S4", "S5"], v.build_agent_pool_size))
       )
     ])
-    error_message = "must be one of: S1, S2, S3, S4, S5"
+    error_message = "must be one of: \"S1\", \"S2\", \"S3\", \"S4\", \"S5\""
   }
   validation {
     condition = alltrue([
@@ -278,10 +294,26 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.spring_cloud_services : (
+        v.network == null || (can(regex("^(/[^/]+/[^/]+)+$", v.network.app_subnet_id)))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.spring_cloud_services : (
+        v.network == null || (can(regex("^(/[^/]+/[^/]+)+$", v.network.service_runtime_subnet_id)))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.spring_cloud_services : (
         v.network == null || (v.network.outbound_type == null || (contains(["loadBalancer", "userDefinedRouting"], v.network.outbound_type)))
       )
     ])
-    error_message = "must be one of: loadBalancer, userDefinedRouting"
+    error_message = "must be one of: \"loadBalancer\", \"userDefinedRouting\""
   }
   validation {
     condition = alltrue([
@@ -347,6 +379,6 @@ EOT
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 14 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 7 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
